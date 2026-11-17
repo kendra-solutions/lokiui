@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loki Log Explorer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #eaf0ff;
+        --muted: #aab5cf;
+        --line: #273451;
+        --panel: #111a2b;
+        --bg: #08101f;
+        --accent: #6ee7b7;
+        --blue: #66a7ff;
+        --danger: #ff8b9b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          14px/1.45 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--ink);
+      }
+      main {
+        max-width: 1440px;
+        margin: auto;
+        padding: 32px 24px;
+      }
+      h1 {
+        font: 700 25px system-ui;
+        margin: 0;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+      }
+      .badge {
+        color: var(--accent);
+        border: 1px solid #2d715a;
+        border-radius: 99px;
+        padding: 4px 9px;
+        font-size: 11px;
+      }
+      section {
+        background: color-mix(in srgb, var(--panel) 90%, transparent);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 14px 50px #0003;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 180px 180px 100px;
+        gap: 12px;
+      }
+      label {
+        color: var(--muted);
+        font: 11px system-ui;
+        display: grid;
+        gap: 6px;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        padding: 10px;
+        background: #0a1325;
+        color: var(--ink);
+      }
+      button {
+        background: var(--blue);
+        border: 0;
+        color: #071221;
+        font-weight: bold;
+        cursor: pointer;
+        align-self: end;
+      }
+      button:hover {
+        filter: brightness(1.1);
+      }
+      .quick {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        align-items: center;
+        color: var(--muted);
+        font: 12px system-ui;
+      }
+      .quick button {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        padding: 5px 8px;
+      }
+      .summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 25px 0 9px;
+        color: var(--muted);
+        font: 12px system-ui;
+      }
+      .error {
+        color: var(--danger);
+      }
+      .logs {
+        padding: 0;
+        overflow: hidden;
+        background: #0d1117;
+        border-color: #30363d;
+        box-shadow: 0 18px 50px #0004;
+      }
+      .editor-tab {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 14px;
+        background: #161b22;
+        border-bottom: 1px solid #30363d;
+        color: #c9d1d9;
+        font:
+          12px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .editor-tab::before {
+        content: "●";
+        color: #f4bf75;
+      }
+      .editor-tab span {
+        color: #8b949e;
+        margin-left: auto;
+        font-size: 10px;
+      }
+      .row {
+        --v-pad: 1px;
+        display: grid;
+        grid-template-columns: 210px 150px 1fr;
+        min-width: 650px;
+        background: #0d1117;
+        line-height: 1.25;
+      }
+      .row:hover {
+        background: #161b22;
+      }
+      .time {
+        color: #7aa2f7;
+        padding: var(--v-pad) 16px;
+        text-align: right;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .labels {
+        color: #e3b341;
+        padding: var(--v-pad) 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .labels:hover {
+        background: #30363d;
+      }
+      .line {
+        padding: var(--v-pad) 16px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #c9d1d9;
+        tab-size: 4;
+      }
+      .empty {
+        padding: 42px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .scroll {
+        overflow-x: auto;
+        min-height: 160px;
+      }
+      dialog {
+        max-width: min(720px, calc(100vw - 32px));
+        background: #101a2c;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0;
+        box-shadow: 0 20px 80px #000a;
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      .dialog-body {
+        padding: 22px;
+      }
+      .dialog-body h2 {
+        font: 600 16px system-ui;
+        margin: 0 0 14px;
+      }
+      .dialog-body pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #e1c979;
+        margin: 0;
+      }
+      .dialog-body button {
+        margin-top: 20px;
+        float: right;
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        main {
+          padding: 20px 12px;
+        }
+        .controls {
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child {
+          grid-column: 1/-1;
+        }
+        .controls button {
+          grid-column: 1/-1;
+        }
+        .row {
+          grid-template-columns: 170px 130px 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Loki Log Explorer</h1>
+          <span style="color: var(--muted); font: 12px system-ui"
+            >Search your streams with LogQL</span
+          >
+        </div>
+        <span class="badge">● CONNECTED VIA SERVER</span>
+      </header>
+      <section>
+        <form id="form" class="controls">
+          <label
+            >LogQL query<input
+              id="query"
+              value='{job=~".+"}'
+              spellcheck="false"
+              aria-label="LogQL query" /></label
+          ><label
+            >Time range<select id="range">
+              <option value="900">Last 15 minutes</option>
+              <option value="3600">Last hour</option>
+              <option value="21600">Last 6 hours</option>
+              <option value="86400">Last 24 hours</option>
+            </select></label
+          ><label
+            >Result limit<input
+              id="limit"
+              type="number"
+              value="500"
+              min="1"
+              max="5000" /></label
+          ><button type="submit">Run query</button>
+        </form>
+        <div class="quick">
+          <span>Try:</span><button data-q='{job=~".+"}'>all logs</button
+          ><button data-q='{job=~".+"} |= "error"'>errors</button
+          ><button data-q='{job=~".+"} |= "warn"'>warnings</button>
+        </div>
+      </section>
+      <div class="summary">
+        <span id="status">Ready to query Loki</span><span id="count"></span>
+      </div>
+      <section class="logs">
+        <div class="editor-tab">loki-query.log <span>LOG OUTPUT</span></div>
+        <div class="scroll" id="results">
+          <div class="empty">Choose a query, then run it.</div>
+        </div>
+      </section>
+    </main>
+    <dialog id="labels-dialog">
+      <div class="dialog-body">
+        <h2>Stream labels</h2>
+        <pre id="labels-content"></pre>
+        <button id="close-dialog" type="button">Close</button>
+      </div>
+    </dialog>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        form = $("#form"),
+        output = $("#results"),
+        status = $("#status"),
+        count = $("#count"),
+        dialog = $("#labels-dialog");
+      document.querySelectorAll("[data-q]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            $("#query").value = b.dataset.q;
+            form.requestSubmit();
+          }),
+      );
+      $("#close-dialog").onclick = () => dialog.close();
+      output.onclick = (e) => {
+        const cell = e.target.closest(".labels");
+        if (!cell) return;
+        $("#labels-content").textContent = decodeURIComponent(
+          cell.dataset.labels,
+        );
+        dialog.showModal();
+      };
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function labels(v) {
+        return Object.entries(v)
+          .map(([k, x]) => `${k}=${JSON.stringify(x)}`)
+          .join(" ");
+      }
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const end = Date.now() * 1e6,
+          start = end - Number($("#range").value) * 1e9,
+          p = new URLSearchParams({
+            query: $("#query").value,
+            limit: $("#limit").value,
+            direction: "BACKWARD",
+            start,
+            end,
+          });
+        status.textContent = "Querying Loki…";
+        status.className = "";
+        count.textContent = "";
+        output.innerHTML = '<div class="empty">Loading…</div>';
+        try {
+          const r = await fetch("/api/query_range?" + p),
+            d = await r.json();
+          if (!r.ok || d.status === "error")
+            throw Error(d.error || "Loki returned an error");
+          const rows = (d.data?.result || [])
+            .flatMap((s) =>
+              s.values.map((v) => ({ ts: v[0], line: v[1], labels: s.stream })),
+            )
+            .sort((a, b) => Number(b.ts) - Number(a.ts));
+          status.textContent = "Query complete";
+          count.textContent = `${rows.length.toLocaleString()} log entr${rows.length === 1 ? "y" : "ies"}`;
+          output.innerHTML = rows.length
+            ? rows
+                .map((x) => {
+                  const streamLabels = labels(x.labels);
+                  return `<div class="row"><div class="time">${new Date(Number(x.ts) / 1e6).toLocaleString()}</div><div class="labels" data-labels="${encodeURIComponent(streamLabels)}" title="View all stream labels">${esc(streamLabels)}</div><div class="line">${esc(x.line)}</div></div>`;
+                })
+                .join("")
+            : '<div class="empty">No log entries matched this query.</div>';
+        } catch (err) {
+          status.textContent = "Query failed";
+          status.className = "error";
+          output.innerHTML = `<div class="empty error">${esc(err.message)}</div>`;
+        }
+      });
+    </script>
+  </body>
+</html>
