@@ -15,6 +15,41 @@
         --accent: #6ee7b7;
         --blue: #66a7ff;
         --danger: #ff8b9b;
+        --field: #0a1325;
+        --button-ink: #071221;
+        --log-bg: #0d1117;
+        --log-hover: #161b22;
+        --log-line: #30363d;
+        --editor: #161b22;
+        --editor-ink: #c9d1d9;
+        --time: #7aa2f7;
+        --stream-label: #e3b341;
+        --badge-line: #2d715a;
+        --dialog: #101a2c;
+        --dialog-label: #e1c979;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --ink: #152036;
+        --muted: #58657a;
+        --line: #cbd5e1;
+        --panel: #f8fafc;
+        --bg: #eef3f8;
+        --accent: #047857;
+        --blue: #2563eb;
+        --danger: #b42318;
+        --field: #ffffff;
+        --button-ink: #ffffff;
+        --log-bg: #ffffff;
+        --log-hover: #f1f5f9;
+        --log-line: #d7dee8;
+        --editor: #f8fafc;
+        --editor-ink: #243044;
+        --time: #1d4ed8;
+        --stream-label: #9a6700;
+        --badge-line: #6ee7b7;
+        --dialog: #ffffff;
+        --dialog-label: #745600;
       }
       * {
         box-sizing: border-box;
@@ -44,9 +79,14 @@
         justify-content: space-between;
         margin-bottom: 28px;
       }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
       .badge {
         color: var(--accent);
-        border: 1px solid #2d715a;
+        border: 1px solid var(--badge-line);
         border-radius: 99px;
         padding: 4px 9px;
         font-size: 11px;
@@ -58,10 +98,27 @@
         padding: 18px;
         box-shadow: 0 14px 50px #0003;
       }
+      .query-panel {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--panel) 84%, transparent);
+        backdrop-filter: blur(1rem);
+      }
       .controls {
         display: grid;
-        grid-template-columns: 1fr 180px 180px 100px;
+        grid-template-columns: minmax(240px, 1fr) 180px 180px 100px;
         gap: 12px;
+      }
+      .custom-time {
+        grid-column: 1/-1;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .custom-time[hidden] {
+        display: none;
       }
       label {
         color: var(--muted);
@@ -76,13 +133,13 @@
         border-radius: 7px;
         border: 1px solid var(--line);
         padding: 10px;
-        background: #0a1325;
+        background: var(--field);
         color: var(--ink);
       }
       button {
         background: var(--blue);
         border: 0;
-        color: #071221;
+        color: var(--button-ink);
         font-weight: bold;
         cursor: pointer;
         align-self: end;
@@ -104,6 +161,14 @@
         color: var(--ink);
         padding: 5px 8px;
       }
+      .theme-toggle {
+        align-self: auto;
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        padding: 5px 8px;
+        font-size: 11px;
+      }
       .summary {
         display: flex;
         justify-content: space-between;
@@ -118,19 +183,18 @@
       .logs {
         padding: 0;
         overflow: hidden;
-        background: #0d1117;
-        border-color: #30363d;
+        background: var(--log-bg);
+        border-color: var(--log-line);
         box-shadow: 0 18px 50px #0004;
       }
       .editor-tab {
-        height: 38px;
         display: flex;
         align-items: center;
         gap: 9px;
-        padding: 0 14px;
-        background: #161b22;
-        border-bottom: 1px solid #30363d;
-        color: #c9d1d9;
+        padding: 7px 14px;
+        background: var(--editor);
+        border-bottom: 1px solid var(--log-line);
+        color: var(--editor-ink);
         font:
           12px ui-monospace,
           SFMono-Regular,
@@ -142,30 +206,64 @@
         color: #f4bf75;
       }
       .editor-tab span {
-        color: #8b949e;
-        margin-left: auto;
+        color: var(--muted);
         font-size: 10px;
+      }
+      .editor-tab .tab-title {
+        margin-right: auto;
+        color: var(--editor-ink);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .order-button {
+        display: grid;
+        width: 26px;
+        height: 26px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .order-button:hover,
+      .order-button:focus-visible {
+        border-color: var(--line);
+        background: color-mix(in srgb, var(--ink) 8%, transparent);
+        color: var(--ink);
+        filter: none;
+      }
+      .order-button svg {
+        width: 15px;
+        height: 15px;
+      }
+      .order-button[data-direction="BACKWARD"] .sort-asc,
+      .order-button[data-direction="FORWARD"] .sort-desc {
+        display: none;
+      }
+      #results {
+        padding: 0.5rem 0;
       }
       .row {
         --v-pad: 1px;
         display: grid;
         grid-template-columns: 210px 150px 1fr;
         min-width: 650px;
-        background: #0d1117;
+        background: var(--log-bg);
         line-height: 1.25;
       }
       .row:hover {
-        background: #161b22;
+        background: var(--log-hover);
       }
       .time {
-        color: #7aa2f7;
+        color: var(--time);
         padding: var(--v-pad) 16px;
         text-align: right;
         white-space: nowrap;
         font-size: 12px;
       }
       .labels {
-        color: #e3b341;
+        color: var(--stream-label);
         padding: var(--v-pad) 10px;
         white-space: nowrap;
         overflow: hidden;
@@ -174,13 +272,13 @@
         font-size: 12px;
       }
       .labels:hover {
-        background: #30363d;
+        background: var(--log-hover);
       }
       .line {
         padding: var(--v-pad) 16px;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        color: #c9d1d9;
+        color: var(--editor-ink);
         tab-size: 4;
       }
       .empty {
@@ -194,7 +292,7 @@
       }
       dialog {
         max-width: min(720px, calc(100vw - 32px));
-        background: #101a2c;
+        background: color-mix(in srgb, var(--dialog) 84%, transparent);
         color: var(--ink);
         border: 1px solid var(--line);
         border-radius: 12px;
@@ -203,6 +301,7 @@
       }
       dialog::backdrop {
         background: #000a;
+        backdrop-filter: blur(1rem);
       }
       .dialog-body {
         padding: 22px;
@@ -214,7 +313,7 @@
       .dialog-body pre {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        color: #e1c979;
+        color: var(--dialog-label);
         margin: 0;
       }
       .dialog-body button {
@@ -231,8 +330,18 @@
         .controls {
           grid-template-columns: 1fr 1fr;
         }
-        .controls label:first-child {
+        .controls > label:first-child {
           grid-column: 1/-1;
+        }
+        .custom-time {
+          grid-column: 1/-1;
+          grid-row: auto;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .custom-time[hidden] {
+          display: none;
         }
         .controls button {
           grid-column: 1/-1;
@@ -252,43 +361,81 @@
             >Search your streams with LogQL</span
           >
         </div>
-        <span class="badge">● CONNECTED VIA SERVER</span>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme">Light theme</button>
+          <span class="badge">● CONNECTED VIA SERVER</span>
+        </div>
       </header>
-      <section>
+      <section class="query-panel">
         <form id="form" class="controls">
-          <label
-            >LogQL query<input
+          <label>
+            LogQL query<input
               id="query"
-              value='{job=~".+"}'
+              value='{app=~".+"}'
               spellcheck="false"
-              aria-label="LogQL query" /></label
-          ><label
-            >Time range<select id="range">
+              aria-label="LogQL query" />
+          </label>
+          <label>
+            Time range<select id="range">
               <option value="900">Last 15 minutes</option>
               <option value="3600">Last hour</option>
               <option value="21600">Last 6 hours</option>
               <option value="86400">Last 24 hours</option>
-            </select></label
-          ><label
-            >Result limit<input
+              <option value="custom">Custom range…</option>
+            </select>
+          </label>
+          <div id="custom-time" class="custom-time" hidden>
+            <label>
+              From<input
+                id="start-time"
+                type="datetime-local"
+                step="1"
+                aria-label="Start date and time" />
+            </label>
+            <label>
+              To<input
+                id="end-time"
+                type="datetime-local"
+                step="1"
+                aria-label="End date and time" />
+            </label>
+          </div>
+          <label>
+            Result limit<input
               id="limit"
               type="number"
               value="500"
               min="1"
-              max="5000" /></label
-          ><button type="submit">Run query</button>
+              max="5000" />
+          </label>
+          <button type="submit">Run query</button>
         </form>
         <div class="quick">
-          <span>Try:</span><button data-q='{job=~".+"}'>all logs</button
-          ><button data-q='{job=~".+"} |= "error"'>errors</button
-          ><button data-q='{job=~".+"} |= "warn"'>warnings</button>
+          <span>Try:</span><button data-q='{app=~".+"}'>all logs</button
+          ><button data-q='{app=~".+"} |= "error"'>errors</button
+          ><button data-q='{app=~".+"} |= "warn"'>warnings</button>
         </div>
       </section>
       <div class="summary">
         <span id="status">Ready to query Loki</span><span id="count"></span>
       </div>
       <section class="logs">
-        <div class="editor-tab">loki-query.log <span>LOG OUTPUT</span></div>
+        <div class="editor-tab">
+          <span class="tab-title">Query results</span><span>LOG OUTPUT</span
+          ><button
+            id="direction"
+            class="order-button"
+            type="button"
+            data-direction="BACKWARD"
+            aria-label="Order logs: recent to oldest"
+            title="Order: recent to oldest"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="sort-desc" d="M5 4v16m0 0-3-3m3 3 3-3M11 6h8M11 12h6M11 18h3" />
+              <path class="sort-asc" d="M5 20V4m0 0-3 3m3-3 3 3M11 6h3M11 12h6M11 18h8" />
+            </svg>
+          </button>
+        </div>
         <div class="scroll" id="results">
           <div class="empty">Choose a query, then run it.</div>
         </div>
@@ -307,13 +454,61 @@
         output = $("#results"),
         status = $("#status"),
         count = $("#count"),
-        dialog = $("#labels-dialog");
+        directionButton = $("#direction"),
+        themeToggle = $("#theme-toggle"),
+        dialog = $("#labels-dialog"),
+        range = $("#range"),
+        customTime = $("#custom-time"),
+        startTime = $("#start-time"),
+        endTime = $("#end-time");
+      const directionStorageKey = "lokiui.logDirection";
+      const themeStorageKey = "lokiui.theme";
+      function setTheme(theme, persist = false) {
+        const isLight = theme === "light";
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+        themeToggle.textContent = isLight ? "Dark theme" : "Light theme";
+        themeToggle.setAttribute("aria-label", `Switch to ${isLight ? "dark" : "light"} theme`);
+        if (persist) localStorage.setItem(themeStorageKey, isLight ? "light" : "dark");
+      }
+      setTheme(localStorage.getItem(themeStorageKey));
+      themeToggle.addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true);
+      });
+      const savedDirection = localStorage.getItem(directionStorageKey);
+      let direction = directionButton.dataset.direction;
+      function setDirection(value, persist = false) {
+        direction = value;
+        directionButton.dataset.direction = value;
+        const isRecentFirst = value === "BACKWARD";
+        const label = `Order logs: ${isRecentFirst ? "recent to oldest" : "oldest to recent"}`;
+        directionButton.setAttribute("aria-label", label);
+        directionButton.title = label.replace("Order logs: ", "Order: ");
+        if (persist) localStorage.setItem(directionStorageKey, value);
+      }
+      if (savedDirection === "BACKWARD" || savedDirection === "FORWARD") {
+        setDirection(savedDirection);
+      }
+      directionButton.addEventListener("click", () => {
+        setDirection(direction === "BACKWARD" ? "FORWARD" : "BACKWARD", true);
+        form.requestSubmit();
+      });
       document.querySelectorAll("[data-q]").forEach(
         (b) =>
           (b.onclick = () => {
             $("#query").value = b.dataset.q;
             form.requestSubmit();
           }),
+      );
+      function setCustomRangeVisibility() {
+        customTime.hidden = range.value !== "custom";
+      }
+      range.addEventListener("change", setCustomRangeVisibility);
+      setCustomRangeVisibility();
+      [startTime, endTime].forEach((input) =>
+        input.addEventListener("change", () => {
+          range.value = "custom";
+          setCustomRangeVisibility();
+        }),
       );
       $("#close-dialog").onclick = () => dialog.close();
       output.onclick = (e) => {
@@ -344,12 +539,30 @@
       }
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const end = Date.now() * 1e6,
-          start = end - Number($("#range").value) * 1e9,
-          p = new URLSearchParams({
+        let start, end;
+        if (range.value === "custom") {
+          const startDate = new Date(startTime.value);
+          const endDate = new Date(endTime.value);
+          if (!startTime.value || !endTime.value || Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+            status.textContent = "Choose both a start and end date/time";
+            status.className = "error";
+            return;
+          }
+          if (startDate >= endDate) {
+            status.textContent = "The end date/time must be after the start";
+            status.className = "error";
+            return;
+          }
+          start = startDate.getTime() * 1e6;
+          end = endDate.getTime() * 1e6;
+        } else {
+          end = Date.now() * 1e6;
+          start = end - Number(range.value) * 1e9;
+        }
+        const p = new URLSearchParams({
             query: $("#query").value,
             limit: $("#limit").value,
-            direction: "BACKWARD",
+            direction,
             start,
             end,
           });
@@ -366,7 +579,11 @@
             .flatMap((s) =>
               s.values.map((v) => ({ ts: v[0], line: v[1], labels: s.stream })),
             )
-            .sort((a, b) => Number(b.ts) - Number(a.ts));
+            .sort((a, b) =>
+              direction === "FORWARD"
+                ? Number(a.ts) - Number(b.ts)
+                : Number(b.ts) - Number(a.ts),
+            );
           status.textContent = "Query complete";
           count.textContent = `${rows.length.toLocaleString()} log entr${rows.length === 1 ? "y" : "ies"}`;
           output.innerHTML = rows.length
